@@ -192,14 +192,21 @@ async def process_order_dispatch(order_id: str):
             await asyncio.sleep(2)
             await redis_client.rpush("dispatch_queue", order_id)
 
-@app.on_event("startup")
-async def on_startup():
+@app.get("/")
+async def health_check():
+    return {"status": "ok", "service": "Tomato Live Backend"}
+
+async def connect_services():
     global db_pool, redis_client, worker_task
     db_url = DATABASE_URL.replace("postgres://", "postgresql://", 1)
-    db_pool = await asyncpg.create_pool(db_url, min_size=2, max_size=20)
+    db_pool = await asyncpg.create_pool(db_url, min_size=1, max_size=15)
     redis_client = aioredis.from_url(REDIS_URL, decode_responses=True)
     await init_db()
     worker_task = asyncio.create_task(dispatch_worker())
+
+@app.on_event("startup")
+async def on_startup():
+    asyncio.create_task(connect_services())
 
 @app.on_event("shutdown")
 async def on_shutdown():
