@@ -242,7 +242,7 @@ class LocationReq(BaseModel):
 class SupportAskReq(BaseModel):
     order_id: str
     question: str
-  @app.post("/api/eval/actors")
+@app.post("/api/eval/actors")
 async def create_eval_actors(req: EvalActorsReq):
     if not ENABLE_EVAL_HOOKS:
         raise AppError(403, "EVAL_DISABLED", "Eval hooks are disabled")
